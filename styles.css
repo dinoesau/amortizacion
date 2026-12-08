@@ -472,7 +472,8 @@ input[disabled] {
 }
 
 /* Secundario: pill blanco con hairline */
-#btn-csv {
+#btn-csv,
+#btn-pdf {
   padding: 10px 20px;
   min-height: 44px;
   background: var(--canvas);
@@ -484,7 +485,15 @@ input[disabled] {
   cursor: pointer;
 }
 
-#btn-csv:hover { background: var(--selected); color: var(--ds-link); border-color: var(--ds-link); }
+#btn-csv:hover,
+#btn-pdf:hover { background: var(--selected); color: var(--ds-link); border-color: var(--ds-link); }
+
+.table-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
 
 .table-wrap {
   overflow: auto;

@@ -308,7 +308,119 @@ for (const id of ["monto", "meses", "tasa", "cat"]) {
   });
 }
 
+function descargarPDF() {
+  const errorEl = $("error");
+  const data = calcular();
+  if (!data) {
+    if (errorEl.hidden) {
+      errorEl.textContent = "Llena monto, plazo, tasa y CAT para generar el PDF.";
+      errorEl.hidden = false;
+    }
+    return;
+  }
+
+  try {
+    const JSPDF = window.jspdf && window.jspdf.jsPDF;
+    if (!JSPDF) {
+      throw new Error("No se pudo cargar la librería PDF. Revisa tu conexión e intenta de nuevo.");
+    }
+    const doc = new JSPDF({ orientation: "landscape", unit: "pt", format: "a4" });
+    if (typeof doc.autoTable !== "function") {
+      throw new Error("No se pudo cargar la librería PDF (autotable). Revisa tu conexión e intenta de nuevo.");
+    }
+
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 40;
+    let y = 48;
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(16);
+    doc.text("Tabla de amortización · Simulador de crédito", margin, y);
+    y += 18;
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    const plazoTxt =
+      data.plazoMode === "anios"
+        ? `${data.plazoCapturado} años (${data.meses} meses)`
+        : `${data.meses} meses`;
+    doc.text(
+      `Monto ${fmtMoney(data.monto)} · Plazo ${plazoTxt} · Tasa ${fmtPct(data.tasaAnualPct)} · CAT ${fmtPct(data.catSinIvaPct)} sin IVA`,
+      margin,
+      y
+    );
+    y += 16;
+
+    doc.setFontSize(10);
+    doc.text(`Mensualidad base: ${fmtMoney(data.mensualidad)} (capital + interés, sin IVA)`, margin, y);
+    y += 14;
+    doc.text(
+      `Primer pago con IVA: ${fmtMoney(data.rows[0].pagoConIva)} · CAT con IVA: ${fmtPct(data.catConIvaPct)} · Comisión total con IVA: ${fmtMoney(data.comisionTotalConIva)}`,
+      margin,
+      y
+    );
+    y += 14;
+    doc.text(
+      `Total intereses: ${fmtMoney(data.totalIntereses)} · Total IVA: ${fmtMoney(data.totalIva)} · Total a pagar: ${fmtMoney(data.totalPagar)} · Total + comisiones: ${fmtMoney(data.granTotal)}`,
+      margin,
+      y,
+      { maxWidth: pageWidth - margin * 2 }
+    );
+    y += 22;
+
+    const totalCapital = data.rows.reduce((a, r) => a + r.capital, 0);
+    doc.autoTable({
+      startY: y,
+      head: [["#", "Saldo inicial", "Capital", "Interés", "IVA 16%", "Pago con IVA", "Saldo final"]],
+      body: data.rows.map((r) => [
+        String(r.n),
+        fmtMoney(r.saldoInicial),
+        fmtMoney(r.capital),
+        fmtMoney(r.interes),
+        fmtMoney(r.iva),
+        fmtMoney(r.pagoConIva),
+        fmtMoney(r.saldoFinal),
+      ]),
+      foot: [[
+        "Total",
+        "—",
+        fmtMoney(totalCapital),
+        fmtMoney(data.totalIntereses),
+        fmtMoney(data.totalIva),
+        fmtMoney(data.totalPagar),
+        fmtMoney(0),
+      ]],
+      styles: { font: "helvetica", fontSize: 9 },
+      headStyles: { fillColor: [28, 43, 66], textColor: 255, fontStyle: "bold" },
+      footStyles: { fillColor: [233, 242, 254], textColor: [16, 18, 20], fontStyle: "bold" },
+      margin: { left: margin, right: margin },
+      didDrawPage: (hook) => {
+        const pageCount = doc.internal.getNumberOfPages();
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8);
+        doc.text(
+          "Estimación con tasa fija, pagos mensuales iguales y tasa mensual = anual / 12. No es una oferta de crédito.",
+          margin,
+          doc.internal.pageSize.getHeight() - 28
+        );
+        doc.text(
+          `Página ${hook.pageNumber} de ${pageCount}`,
+          pageWidth - margin,
+          doc.internal.pageSize.getHeight() - 28,
+          { align: "right" }
+        );
+      },
+    });
+
+    doc.save("tabla-amortizacion.pdf");
+  } catch (e) {
+    errorEl.textContent = e.message;
+    errorEl.hidden = false;
+  }
+}
+
 document.getElementById("btn-csv").addEventListener("click", descargarCSV);
+document.getElementById("btn-pdf").addEventListener("click", descargarPDF);
 
 // Cálculo inicial para que los valores de ejemplo sean visibles al abrir.
 setPlazoMode("meses");
