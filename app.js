@@ -343,11 +343,6 @@ function descargarPDF() {
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8);
       doc.text(
-        "Estimación con tasa fija, pagos mensuales iguales y tasa mensual = anual / 12. No es una oferta de crédito.",
-        margin,
-        doc.internal.pageSize.getHeight() - 28
-      );
-      doc.text(
         `Página ${hook.pageNumber} de ${pageCount}`,
         pageWidth - margin,
         doc.internal.pageSize.getHeight() - 28,
