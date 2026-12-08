@@ -28,3 +28,5 @@ Ejemplo: `54068`, `24` meses, `13.88%`, `14.9%` → mensualidad `$2,592.90`.
 ## Deploy
 
 Deploy automático con Cloudflare Pages en cada push a `main` (pestaña Pages > Upload assets / Import from Git, sin build command).
+
+> Nota: los PRs generan preview deploys automaticos en Cloudflare Pages.
