@@ -369,10 +369,11 @@ function descargarPDF() {
     y += 22;
 
     const totalCapital = data.rows.reduce((a, r) => a + r.capital, 0);
-    doc.autoTable({
-      startY: y,
-      head: [["#", "Saldo inicial", "Capital", "Interés", "IVA 16%", "Pago con IVA", "Saldo final"]],
-      body: data.rows.map((r) => [
+    // Fila mes 0: desembolso inicial — saldo = monto, sin pagos aún.
+    // Solo existe en el PDF; la tabla en pantalla sigue empezando en el mes 1.
+    const pdfBody = [
+      ["0", fmtMoney(data.monto), fmtMoney(0), fmtMoney(0), fmtMoney(0), fmtMoney(0), fmtMoney(data.monto)],
+      ...data.rows.map((r) => [
         String(r.n),
         fmtMoney(r.saldoInicial),
         fmtMoney(r.capital),
@@ -381,6 +382,11 @@ function descargarPDF() {
         fmtMoney(r.pagoConIva),
         fmtMoney(r.saldoFinal),
       ]),
+    ];
+    doc.autoTable({
+      startY: y,
+      head: [["#", "Saldo inicial", "Capital", "Interés", "IVA 16%", "Pago con IVA", "Saldo final"]],
+      body: pdfBody,
       foot: [[
         "Total",
         "—",
