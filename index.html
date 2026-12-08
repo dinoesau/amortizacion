@@ -4,13 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tabla de Amortización · Simulador de crédito</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="top-nav">
     <div class="top-nav-inner">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true">A</span>
+        <span class="brand-mark" aria-hidden="true">E</span>
         <span class="brand-name">Simulador <span class="brand-sub">· Tabla de amortización</span></span>
       </div>
       <nav class="nav-links" aria-label="Navegación principal">
@@ -26,10 +27,6 @@
       <p class="badge-news">Simulador · Tasa fija · Sistema francés</p>
       <p class="eyebrow">Crédito · Mensualidades iguales</p>
       <h1 class="hero-heading">Tabla de amortización</h1>
-      <p class="hero-sub">
-        Ingresa monto, plazo, tasa de interés anual y CAT sin IVA.
-        Calculamos mensualidad, IVA del 16%, CAT con IVA y comisiones implícitas.
-      </p>
     </section>
 
     <div class="layout">
@@ -138,7 +135,10 @@
       <section class="card table-card" aria-labelledby="titulo-detalle">
         <div class="table-head">
           <h2 id="detalle" class="card-title flush">Detalle mes a mes</h2>
-          <button id="btn-csv" type="button">Descargar CSV</button>
+          <div class="table-actions">
+            <button id="btn-csv" type="button">Descargar CSV</button>
+            <button id="btn-pdf" type="button">Descargar PDF</button>
+          </div>
         </div>
         <div class="table-wrap">
           <table>
@@ -181,6 +181,8 @@
     </div>
   </main>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
