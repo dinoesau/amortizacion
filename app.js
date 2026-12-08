@@ -359,27 +359,37 @@ function descargarPDF() {
       data.plazoMode === "anios"
         ? `${data.plazoCapturado} años (${data.meses} meses)`
         : `${data.meses} meses`;
-    // Resumen como tabla (antes eran líneas de texto): misma info del ejemplo.
+    // Resumen como tabla compacta 2x2 (dos pares concepto-valor por fila).
+    const resumenItems = [
+      ["Monto del préstamo", fmtMoney(data.monto)],
+      ["Plazo", plazoTxt],
+      ["Tasa anual", fmtPct(data.tasaAnualPct)],
+      ["CAT sin IVA", fmtPct(data.catSinIvaPct)],
+      ["Mensualidad base (capital + interés, sin IVA)", fmtMoney(data.mensualidad)],
+      ["Primer pago con IVA", fmtMoney(data.rows[0].pagoConIva)],
+      ["CAT con IVA", fmtPct(data.catConIvaPct)],
+      ["Comisión total con IVA", fmtMoney(data.comisionTotalConIva)],
+      ["Total intereses", fmtMoney(data.totalIntereses)],
+      ["Total IVA (16% sobre intereses)", fmtMoney(data.totalIva)],
+      ["Total a pagar (capital + interés + IVA)", fmtMoney(data.totalPagar)],
+      ["Total + comisiones (costo total estimado)", fmtMoney(data.granTotal)],
+    ];
+    const resumenBody = [];
+    for (let i = 0; i < resumenItems.length; i += 2) {
+      resumenBody.push([...resumenItems[i], ...resumenItems[i + 1]]);
+    }
     doc.autoTable({
       startY: y,
-      head: [["Resumen del crédito", "Valor"]],
-      body: [
-        ["Monto del préstamo", fmtMoney(data.monto)],
-        ["Plazo", plazoTxt],
-        ["Tasa anual", fmtPct(data.tasaAnualPct)],
-        ["CAT sin IVA", fmtPct(data.catSinIvaPct)],
-        ["Mensualidad base (capital + interés, sin IVA)", fmtMoney(data.mensualidad)],
-        ["Primer pago con IVA", fmtMoney(data.rows[0].pagoConIva)],
-        ["CAT con IVA", fmtPct(data.catConIvaPct)],
-        ["Comisión total con IVA", fmtMoney(data.comisionTotalConIva)],
-        ["Total intereses", fmtMoney(data.totalIntereses)],
-        ["Total IVA (16% sobre intereses)", fmtMoney(data.totalIva)],
-        ["Total a pagar (capital + interés + IVA)", fmtMoney(data.totalPagar)],
-        ["Total + comisiones (costo total estimado)", fmtMoney(data.granTotal)],
-      ],
+      head: [["Concepto", "Valor", "Concepto", "Valor"]],
+      body: resumenBody,
       styles: { font: "helvetica", fontSize: 9 },
       headStyles: { fillColor: [28, 43, 66], textColor: 255, fontStyle: "bold" },
-      columnStyles: { 0: { fontStyle: "bold" }, 1: { halign: "right" } },
+      columnStyles: {
+        0: { fontStyle: "bold" },
+        1: { halign: "right" },
+        2: { fontStyle: "bold" },
+        3: { halign: "right" },
+      },
       margin: { left: margin, right: margin },
       didDrawPage: drawFooter,
     });
