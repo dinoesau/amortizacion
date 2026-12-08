@@ -338,35 +338,52 @@ function descargarPDF() {
     doc.text("Tabla de amortización · Simulador de crédito", margin, y);
     y += 18;
 
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(10);
+    const drawFooter = (hook) => {
+      const pageCount = doc.internal.getNumberOfPages();
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.text(
+        "Estimación con tasa fija, pagos mensuales iguales y tasa mensual = anual / 12. No es una oferta de crédito.",
+        margin,
+        doc.internal.pageSize.getHeight() - 28
+      );
+      doc.text(
+        `Página ${hook.pageNumber} de ${pageCount}`,
+        pageWidth - margin,
+        doc.internal.pageSize.getHeight() - 28,
+        { align: "right" }
+      );
+    };
+
     const plazoTxt =
       data.plazoMode === "anios"
         ? `${data.plazoCapturado} años (${data.meses} meses)`
         : `${data.meses} meses`;
-    doc.text(
-      `Monto ${fmtMoney(data.monto)} · Plazo ${plazoTxt} · Tasa ${fmtPct(data.tasaAnualPct)} · CAT ${fmtPct(data.catSinIvaPct)} sin IVA`,
-      margin,
-      y
-    );
-    y += 16;
-
-    doc.setFontSize(10);
-    doc.text(`Mensualidad base: ${fmtMoney(data.mensualidad)} (capital + interés, sin IVA)`, margin, y);
-    y += 14;
-    doc.text(
-      `Primer pago con IVA: ${fmtMoney(data.rows[0].pagoConIva)} · CAT con IVA: ${fmtPct(data.catConIvaPct)} · Comisión total con IVA: ${fmtMoney(data.comisionTotalConIva)}`,
-      margin,
-      y
-    );
-    y += 14;
-    doc.text(
-      `Total intereses: ${fmtMoney(data.totalIntereses)} · Total IVA: ${fmtMoney(data.totalIva)} · Total a pagar: ${fmtMoney(data.totalPagar)} · Total + comisiones: ${fmtMoney(data.granTotal)}`,
-      margin,
-      y,
-      { maxWidth: pageWidth - margin * 2 }
-    );
-    y += 22;
+    // Resumen como tabla (antes eran líneas de texto): misma info del ejemplo.
+    doc.autoTable({
+      startY: y,
+      head: [["Resumen del crédito", "Valor"]],
+      body: [
+        ["Monto del préstamo", fmtMoney(data.monto)],
+        ["Plazo", plazoTxt],
+        ["Tasa anual", fmtPct(data.tasaAnualPct)],
+        ["CAT sin IVA", fmtPct(data.catSinIvaPct)],
+        ["Mensualidad base (capital + interés, sin IVA)", fmtMoney(data.mensualidad)],
+        ["Primer pago con IVA", fmtMoney(data.rows[0].pagoConIva)],
+        ["CAT con IVA", fmtPct(data.catConIvaPct)],
+        ["Comisión total con IVA", fmtMoney(data.comisionTotalConIva)],
+        ["Total intereses", fmtMoney(data.totalIntereses)],
+        ["Total IVA (16% sobre intereses)", fmtMoney(data.totalIva)],
+        ["Total a pagar (capital + interés + IVA)", fmtMoney(data.totalPagar)],
+        ["Total + comisiones (costo total estimado)", fmtMoney(data.granTotal)],
+      ],
+      styles: { font: "helvetica", fontSize: 9 },
+      headStyles: { fillColor: [28, 43, 66], textColor: 255, fontStyle: "bold" },
+      columnStyles: { 0: { fontStyle: "bold" }, 1: { halign: "right" } },
+      margin: { left: margin, right: margin },
+      didDrawPage: drawFooter,
+    });
+    y = doc.lastAutoTable.finalY + 18;
 
     const totalCapital = data.rows.reduce((a, r) => a + r.capital, 0);
     // Fila mes 0: desembolso inicial — saldo = monto, sin pagos aún.
@@ -400,22 +417,7 @@ function descargarPDF() {
       headStyles: { fillColor: [28, 43, 66], textColor: 255, fontStyle: "bold" },
       footStyles: { fillColor: [233, 242, 254], textColor: [16, 18, 20], fontStyle: "bold" },
       margin: { left: margin, right: margin },
-      didDrawPage: (hook) => {
-        const pageCount = doc.internal.getNumberOfPages();
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(8);
-        doc.text(
-          "Estimación con tasa fija, pagos mensuales iguales y tasa mensual = anual / 12. No es una oferta de crédito.",
-          margin,
-          doc.internal.pageSize.getHeight() - 28
-        );
-        doc.text(
-          `Página ${hook.pageNumber} de ${pageCount}`,
-          pageWidth - margin,
-          doc.internal.pageSize.getHeight() - 28,
-          { align: "right" }
-        );
-      },
+      didDrawPage: drawFooter,
     });
 
     doc.save("tabla-amortizacion.pdf");
