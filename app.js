@@ -365,14 +365,14 @@ function descargarPDF() {
       ["Plazo", plazoTxt],
       ["Tasa anual", fmtPct(data.tasaAnualPct)],
       ["CAT sin IVA", fmtPct(data.catSinIvaPct)],
-      ["Mensualidad base (capital + interés, sin IVA)", fmtMoney(data.mensualidad)],
+      ["Mensualidad base", fmtMoney(data.mensualidad)],
       ["Primer pago con IVA", fmtMoney(data.rows[0].pagoConIva)],
       ["CAT con IVA", fmtPct(data.catConIvaPct)],
       ["Comisión total con IVA", fmtMoney(data.comisionTotalConIva)],
       ["Total intereses", fmtMoney(data.totalIntereses)],
-      ["Total IVA (16% sobre intereses)", fmtMoney(data.totalIva)],
-      ["Total a pagar (capital + interés + IVA)", fmtMoney(data.totalPagar)],
-      ["Total + comisiones (costo total estimado)", fmtMoney(data.granTotal)],
+      ["Total IVA", fmtMoney(data.totalIva)],
+      ["Total a pagar", fmtMoney(data.totalPagar)],
+      ["Total + comisiones", fmtMoney(data.granTotal)],
     ];
     const resumenBody = [];
     for (let i = 0; i < resumenItems.length; i += 3) {
