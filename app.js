@@ -359,7 +359,7 @@ function descargarPDF() {
       data.plazoMode === "anios"
         ? `${data.plazoCapturado} años (${data.meses} meses)`
         : `${data.meses} meses`;
-    // Resumen como tabla compacta 2x2 (dos pares concepto-valor por fila).
+    // Resumen como tabla compacta 3x2 (tres pares concepto-valor por fila).
     const resumenItems = [
       ["Monto del préstamo", fmtMoney(data.monto)],
       ["Plazo", plazoTxt],
@@ -375,12 +375,12 @@ function descargarPDF() {
       ["Total + comisiones (costo total estimado)", fmtMoney(data.granTotal)],
     ];
     const resumenBody = [];
-    for (let i = 0; i < resumenItems.length; i += 2) {
-      resumenBody.push([...resumenItems[i], ...resumenItems[i + 1]]);
+    for (let i = 0; i < resumenItems.length; i += 3) {
+      resumenBody.push([...resumenItems[i], ...resumenItems[i + 1], ...resumenItems[i + 2]]);
     }
     doc.autoTable({
       startY: y,
-      head: [["Concepto", "Valor", "Concepto", "Valor"]],
+      head: [["Concepto", "Valor", "Concepto", "Valor", "Concepto", "Valor"]],
       body: resumenBody,
       styles: { font: "helvetica", fontSize: 9 },
       headStyles: { fillColor: [28, 43, 66], textColor: 255, fontStyle: "bold" },
@@ -389,6 +389,8 @@ function descargarPDF() {
         1: { halign: "right" },
         2: { fontStyle: "bold" },
         3: { halign: "right" },
+        4: { fontStyle: "bold" },
+        5: { halign: "right" },
       },
       margin: { left: margin, right: margin },
       didDrawPage: drawFooter,
