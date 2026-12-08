@@ -24,3 +24,7 @@ Ejemplo: `54068`, `24` meses, `13.88%`, `14.9%` → mensualidad `$2,592.90`.
 - `index.html`
 - `styles.css`
 - `app.js`
+
+## Deploy
+
+Deploy automático con Cloudflare Pages en cada push a `main` (pestaña Pages > Upload assets / Import from Git, sin build command).
