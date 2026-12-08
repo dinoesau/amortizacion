@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabla de Amortización · Simulador de crédito</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="top-nav">
+    <div class="top-nav-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span class="brand-name">Simulador <span class="brand-sub">· Tabla de amortización</span></span>
+      </div>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a class="nav-link" href="#datos">Datos</a>
+        <a class="nav-link" href="#resumen">Resumen</a>
+        <a class="nav-link" href="#detalle">Detalle</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <p class="badge-news">Simulador · Tasa fija · Sistema francés</p>
+      <p class="eyebrow">Crédito · Mensualidades iguales</p>
+      <h1 class="hero-heading">Tabla de amortización</h1>
+      <p class="hero-sub">
+        Ingresa monto, plazo, tasa de interés anual y CAT sin IVA.
+        Calculamos mensualidad, IVA del 16%, CAT con IVA y comisiones implícitas.
+      </p>
+    </section>
+
+    <div class="layout">
+      <section class="grid">
+        <form id="form" class="card" autocomplete="off" aria-labelledby="titulo-datos">
+          <h2 id="datos" class="card-title">Datos del crédito</h2>
+
+          <div class="field">
+            <label for="monto">Monto del préstamo (MXN)</label>
+            <input id="monto" name="monto" type="number" min="1" step="0.01" value="" required inputmode="decimal" />
+          </div>
+
+          <div class="field">
+            <div class="plazo-head">
+              <label for="meses" id="label-meses">Plazo (meses)</label>
+              <div class="plazo-toggle" role="tablist" aria-label="Unidad de plazo">
+                <button type="button" id="btn-meses" class="plazo-tab is-selected" role="tab" aria-selected="true">Meses</button>
+                <button type="button" id="btn-anios" class="plazo-tab" role="tab" aria-selected="false">Años</button>
+              </div>
+            </div>
+            <input id="meses" name="meses" type="number" min="1" max="360" step="1" value="" required inputmode="numeric" />
+            <small class="plazo-equiv" id="plazo-equiv">1 a 360 meses</small>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="tasa">Tasa anual (%)</label>
+              <input id="tasa" name="tasa" type="number" min="0" max="200" step="0.01" value="" required inputmode="decimal" />
+            </div>
+            <div class="field">
+              <label for="cat">CAT sin IVA (%)</label>
+              <input id="cat" name="cat" type="number" min="0" max="500" step="0.01" value="" required inputmode="decimal" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="iva">IVA (%)</label>
+            <input id="iva" name="iva" type="number" value="16" disabled readonly tabindex="-1" />
+          </div>
+
+          <button id="btn-calcular" type="submit">Calcular tabla</button>
+          <p id="error" class="error" role="alert" hidden></p>
+
+          <details class="formulas">
+            <summary>¿Cómo se calcula?</summary>
+            <ul>
+              <li><code>i = tasa anual / 12 / 100</code></li>
+              <li><code>Mensualidad = M × i / (1 − (1+i)<sup>−n</sup>)</code></li>
+              <li><code>Interés mes = saldo × i</code> · <code>IVA mes = interés × 16%</code></li>
+              <li><code>Pago con IVA = mensualidad + IVA del mes</code></li>
+              <li><code>CAT con IVA = CAT sin IVA × 1.16</code></li>
+              <li><code>Comisión total sin IVA = (Pago CAT − Mensualidad) × n</code></li>
+              <li><code>n = años × 12</code> cuando el plazo se captura en años</li>
+            </ul>
+          </details>
+        </form>
+
+        <section class="card results" aria-live="polite" aria-labelledby="titulo-resumen">
+          <h2 id="resumen" class="card-title">Resumen</h2>
+          <div class="kpis">
+            <div class="kpi kpi-brand">
+              <span>Mensualidad base</span>
+              <strong id="res-mensualidad">$—</strong>
+              <small id="res-mensualidad-detalle">capital + interés, sin IVA</small>
+            </div>
+            <div class="kpi">
+              <span>Primer pago con IVA</span>
+              <strong id="res-primer-pago-iva">$—</strong>
+              <small>mensualidad + IVA del mes 1</small>
+            </div>
+            <div class="kpi">
+              <span>CAT con IVA</span>
+              <strong id="res-cat-con-iva">—%</strong>
+              <small id="res-cat-detalle">CAT sin IVA × 1.16</small>
+            </div>
+            <div class="kpi">
+              <span>Comisión total con IVA</span>
+              <strong id="res-comision-total">$—</strong>
+              <small id="res-comision-mensual">$— / mes + IVA</small>
+            </div>
+            <div class="kpi">
+              <span>Total intereses</span>
+              <strong id="res-total-intereses">$—</strong>
+              <small>suma de intereses del plazo</small>
+            </div>
+            <div class="kpi">
+              <span>Total IVA</span>
+              <strong id="res-total-iva">$—</strong>
+              <small>16% sobre intereses</small>
+            </div>
+            <div class="kpi">
+              <span>Total a pagar</span>
+              <strong id="res-total-pagar">$—</strong>
+              <small>capital + interés + IVA</small>
+            </div>
+            <div class="kpi">
+              <span>Total + comisiones</span>
+              <strong id="res-gran-total">$—</strong>
+              <small>costo total estimado</small>
+            </div>
+          </div>
+          <p class="note" id="res-nota"></p>
+        </section>
+      </section>
+
+      <section class="card table-card" aria-labelledby="titulo-detalle">
+        <div class="table-head">
+          <h2 id="detalle" class="card-title flush">Detalle mes a mes</h2>
+          <button id="btn-csv" type="button">Descargar CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Saldo inicial</th>
+                <th scope="col">Capital</th>
+                <th scope="col">Interés</th>
+                <th scope="col">IVA 16%</th>
+                <th scope="col">Pago con IVA</th>
+                <th scope="col">Saldo final</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-body"></tbody>
+            <tfoot>
+              <tr>
+                <td>Total</td>
+                <td>—</td>
+                <td id="tot-capital">$—</td>
+                <td id="tot-interes">$—</td>
+                <td id="tot-iva">$—</td>
+                <td id="tot-pago">$—</td>
+                <td>$0.00</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <footer class="footer">
+        <p>
+          Estimación con tasa fija, pagos mensuales iguales y tasa mensual = anual / 12.
+          El IVA se aplica solo sobre los intereses de cada periodo. Las comisiones se estiman
+          por la diferencia entre el pago implícito del CAT y el pago por interés. No es una oferta de crédito.
+        </p>
+      </footer>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

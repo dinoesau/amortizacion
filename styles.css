@@ -1,0 +1,556 @@
+/* Atlassian DESIGN.md tokens — canvas blanco, tinta near-black, un solo voltaje azul. */
+:root {
+  /* --ds-* live tokens (subset pintado) */
+  --ds-background-brand-bold: #1868db;
+  --ds-background-brand-bold-hovered: #1558bc;
+  --ds-background-brand-boldest: #1c2b42;
+  --ds-link: #1868db;
+  --ds-link-pressed: #1558bc;
+  --ds-text: #292a2e;
+  --ds-icon: #292a2e;
+  --ds-text-subtle: #505258;
+  --ds-text-subtlest: #63666b;
+  --ds-border: #dddee1;
+  --ds-border-input: #b7b9be;
+  --ds-surface: #ffffff;
+  --ds-surface-pressed: #dddee1;
+  --ds-background-selected: #e9f2fe;
+  --ds-background-brand-subtlest: #e9f2fe;
+  --ds-background-inverse-subtle: #000000;
+  --ds-text-inverse: #ffffff;
+  --ds-text-brand: #1868db;
+
+  /* aliases semánticos */
+  --canvas: var(--ds-surface);
+  --ink: #101214;
+  --ink-bold: var(--ds-text);
+  --ink-subtle: var(--ds-text-subtle);
+  --ink-subtlest: var(--ds-text-subtlest);
+  --ink-on-dark: var(--ds-text-inverse);
+  --brand: var(--ds-background-brand-bold);
+  --brand-hover: var(--ds-background-brand-bold-hovered);
+  --brand-pressed: var(--ds-link-pressed);
+  --brand-boldest: var(--ds-background-brand-boldest);
+  --hairline: var(--ds-border);
+  --hairline-strong: var(--ds-border-input);
+  --selected: var(--ds-background-selected);
+
+  /* shape — pill solo botones/chips, 20px cards, 3px inputs */
+  --r-xs: 3px;
+  --r-sm: 4px;
+  --r-md: 10px;
+  --r-lg: 20px;
+  --r-full: 10000px;
+
+  /* spacing */
+  --sp-xxs: 4px;
+  --sp-xs: 6px;
+  --sp-sm: 8px;
+  --sp-md: 16px;
+  --sp-base: 20px;
+  --sp-lg: 24px;
+  --sp-xl: 32px;
+  --sp-xxl: 40px;
+  --sp-section: 64px;
+
+  /* type — Inter sustituto abierto de Charlie (500 display / 400 body) */
+  --font: "Inter", "Charlie Text", -apple-system, system-ui, "Segoe UI", Roboto, Oxygen, Ubuntu, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+  --font-display: "Inter", "Charlie Display", -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.44;
+}
+
+/* ---------- Top nav: 72px, canvas, hairline inferior ---------- */
+.top-nav {
+  background: var(--canvas);
+  border-bottom: 1px solid var(--hairline);
+  height: 72px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.top-nav-inner {
+  max-width: 1168px;
+  margin: 0 auto;
+  height: 72px;
+  padding: 0 var(--sp-lg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-md);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 100%;
+  background: var(--brand-boldest);
+  color: var(--ink-on-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 18px;
+  flex: none;
+}
+
+.brand-name {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-sub { color: var(--ink-subtle); font-weight: 400; }
+
+.nav-links { display: flex; gap: 4px; }
+
+.nav-link {
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 16px;
+  line-height: 1.5;
+  padding: 10px 16px;
+  border-radius: var(--r-xs);
+}
+
+.nav-link:hover { color: var(--ds-link); background: var(--selected); }
+
+/* ---------- Página ---------- */
+.page {
+  max-width: 1168px;
+  margin: 0 auto;
+  padding: 0 var(--sp-lg) var(--sp-section);
+}
+
+/* Hero centrado, 968px de type, ritmo 64/32 */
+.hero {
+  text-align: center;
+  max-width: 968px;
+  margin: 0 auto;
+  padding: var(--sp-section) var(--sp-md) var(--sp-xl);
+}
+
+.badge-news {
+  display: inline-block;
+  margin: 0 0 var(--sp-md);
+  background: var(--selected);
+  color: var(--ds-link);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.3;
+  border-radius: var(--r-full);
+  padding: 6px 12px;
+}
+
+.eyebrow {
+  margin: 0 0 var(--sp-sm);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.hero-heading {
+  margin: 0 0 var(--sp-md);
+  font-family: var(--font-display);
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.hero-sub {
+  margin: 0 auto;
+  max-width: 640px;
+  font-size: 18px;
+  line-height: 1.44;
+  color: var(--ink-subtle);
+}
+
+/* ---------- Layout ---------- */
+.layout { display: block; }
+
+.grid {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: var(--sp-lg);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .grid { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+  .page { padding: 0 var(--sp-md) var(--sp-xl); }
+}
+
+/* ---------- Cards: canvas, hairline 1px, 20px, 32px ---------- */
+.card {
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  padding: var(--sp-xl);
+}
+
+.card-title {
+  margin: 0 0 var(--sp-md);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.33;
+  letter-spacing: 0.3px;
+  color: var(--ink);
+}
+
+.card-title.flush { margin: 0; }
+
+/* ---------- Form ---------- */
+#form > .field,
+#form > .field-row { margin-top: 14px; }
+#form > .field:first-of-type { margin-top: 0; }
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-md);
+  align-items: start;
+}
+
+.field-row .field { margin-top: 0; min-width: 0; }
+
+@media (max-width: 420px) {
+  .field-row { grid-template-columns: 1fr; }
+}
+
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-bold);
+  margin: 0 0 var(--sp-xs);
+}
+
+/* Toggle Meses / Años — tab-selected Atlassian, tamaño pequeño */
+.plazo-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: var(--sp-xs);
+}
+
+.plazo-head label { margin: 0; }
+
+.plazo-toggle {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-full);
+  flex: none;
+}
+
+.plazo-tab {
+  border: 0;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--ink-subtle);
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 8px 18px;
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.plazo-tab:hover { color: var(--ink); background: var(--selected); }
+
+.plazo-tab.is-selected {
+  background: var(--ink);
+  color: var(--ink-on-dark);
+}
+
+.plazo-tab:focus-visible {
+  outline: 2px solid var(--ds-link);
+  outline-offset: 2px;
+}
+
+.plazo-equiv {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink-subtle);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+input {
+  width: 100%;
+  height: 44px;
+  padding: 10px 12px;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-xs);
+}
+
+input:focus {
+  outline: 2px solid var(--ds-link);
+  outline-offset: 1px;
+  border-color: var(--ds-link);
+  background: #fff;
+}
+
+input[disabled] {
+  background: var(--ds-surface-pressed);
+  opacity: 0.55;
+  color: var(--ink-bold);
+}
+
+/* Único pill azul por fold */
+#btn-calcular {
+  width: 100%;
+  height: 58px;
+  margin-top: var(--sp-base);
+  padding: 14px 26px;
+  border: 0;
+  border-radius: var(--r-full);
+  background: var(--brand);
+  color: var(--ink-on-dark);
+  font-family: var(--font);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+#btn-calcular:hover { background: var(--brand-hover); }
+#btn-calcular:active { background: var(--brand-pressed); }
+#btn-calcular:focus-visible { outline: 2px solid var(--brand-pressed); outline-offset: 2px; }
+
+.error {
+  margin-top: 12px;
+  color: #ae2e24;
+  background: #fff;
+  border: 1px solid #ae2e24;
+  padding: 10px 12px;
+  border-radius: var(--r-xs);
+  font-size: 14px;
+}
+
+.formulas {
+  margin-top: var(--sp-md);
+  font-size: 13px;
+  color: var(--ink-subtle);
+  background: #fff;
+  border: 1px dashed var(--hairline);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+}
+
+.formulas summary {
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.formulas ul { margin: 8px 0 0; padding-left: 18px; }
+.formulas li { margin: 4px 0; }
+
+.formulas code {
+  background: var(--selected);
+  color: var(--ds-link);
+  padding: 1px 6px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+}
+
+/* ---------- KPIs ---------- */
+.results .kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-md);
+}
+
+@media (max-width: 600px) {
+  .results .kpis { grid-template-columns: 1fr; }
+  .card { padding: var(--sp-base); }
+}
+
+.kpi {
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  padding: var(--sp-md);
+  background: #fff;
+}
+
+.kpi span {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-subtle);
+  margin-bottom: 6px;
+}
+
+.kpi strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.33;
+  letter-spacing: 0.3px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi small {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-subtle);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+/* Singular tile de marca — único acento saturado */
+.kpi-brand {
+  background: var(--brand);
+  border-color: var(--brand);
+}
+
+.kpi-brand span,
+.kpi-brand small { color: var(--ink-on-dark); opacity: 0.92; }
+.kpi-brand strong { color: var(--ink-on-dark); }
+
+.note {
+  margin: var(--sp-md) 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-subtle);
+}
+
+/* ---------- Tabla ---------- */
+.table-card { margin-top: var(--sp-lg); }
+
+.table-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: var(--sp-md);
+  flex-wrap: wrap;
+}
+
+/* Secundario: pill blanco con hairline */
+#btn-csv {
+  padding: 10px 20px;
+  min-height: 44px;
+  background: var(--canvas);
+  color: var(--ink);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-full);
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+#btn-csv:hover { background: var(--selected); color: var(--ds-link); border-color: var(--ds-link); }
+
+.table-wrap {
+  overflow: auto;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  min-width: 760px;
+  background: #fff;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  background: var(--brand-boldest);
+  color: var(--ink-on-dark);
+  text-align: right;
+  padding: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+thead th:first-child,
+tbody td:first-child,
+tfoot td:first-child { text-align: center; }
+
+tbody td, tfoot td {
+  padding: 10px 12px;
+  text-align: right;
+  border-top: 1px solid var(--hairline);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+tbody tr:nth-child(even) { background: #f8fafc; }
+tbody tr:hover { background: var(--selected); }
+
+tfoot td {
+  font-weight: 500;
+  background: #fff;
+  border-top: 1px solid var(--hairline-strong);
+}
+
+/* ---------- Divider + footer ---------- */
+.divider {
+  border: 0;
+  border-top: 1px solid var(--hairline);
+  height: 1px;
+  margin: var(--sp-section) 0 0;
+}
+
+.footer {
+  padding: var(--sp-xl) 0 0;
+  color: var(--ink-subtle);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.footer p { margin: 0; max-width: 900px; }
+
+a { color: var(--ds-link); }
