@@ -308,7 +308,134 @@ for (const id of ["monto", "meses", "tasa", "cat"]) {
   });
 }
 
+function descargarPDF() {
+  const errorEl = $("error");
+  const data = calcular();
+  if (!data) {
+    if (errorEl.hidden) {
+      errorEl.textContent = "Llena monto, plazo, tasa y CAT para generar el PDF.";
+      errorEl.hidden = false;
+    }
+    return;
+  }
+
+  try {
+    const JSPDF = window.jspdf && window.jspdf.jsPDF;
+    if (!JSPDF) {
+      throw new Error("No se pudo cargar la librería PDF. Revisa tu conexión e intenta de nuevo.");
+    }
+    const doc = new JSPDF({ orientation: "landscape", unit: "pt", format: "a4" });
+    if (typeof doc.autoTable !== "function") {
+      throw new Error("No se pudo cargar la librería PDF (autotable). Revisa tu conexión e intenta de nuevo.");
+    }
+
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 40;
+    let y = 48;
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(16);
+    doc.text("Tabla de amortización · Simulador de crédito", margin, y);
+    y += 18;
+
+    const drawFooter = (hook) => {
+      const pageCount = doc.internal.getNumberOfPages();
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.text(
+        `Página ${hook.pageNumber} de ${pageCount}`,
+        pageWidth - margin,
+        doc.internal.pageSize.getHeight() - 28,
+        { align: "right" }
+      );
+    };
+
+    const plazoTxt =
+      data.plazoMode === "anios"
+        ? `${data.plazoCapturado} años (${data.meses} meses)`
+        : `${data.meses} meses`;
+    // Resumen como tabla compacta 3x2 (tres pares concepto-valor por fila).
+    const resumenItems = [
+      ["Monto del préstamo", fmtMoney(data.monto)],
+      ["Plazo", plazoTxt],
+      ["Tasa anual", fmtPct(data.tasaAnualPct)],
+      ["CAT sin IVA", fmtPct(data.catSinIvaPct)],
+      ["Mensualidad base", fmtMoney(data.mensualidad)],
+      ["Primer pago con IVA", fmtMoney(data.rows[0].pagoConIva)],
+      ["CAT con IVA", fmtPct(data.catConIvaPct)],
+      ["Comisión total con IVA", fmtMoney(data.comisionTotalConIva)],
+      ["Total intereses", fmtMoney(data.totalIntereses)],
+      ["Total IVA", fmtMoney(data.totalIva)],
+      ["Total a pagar", fmtMoney(data.totalPagar)],
+      ["Total + comisiones", fmtMoney(data.granTotal)],
+    ];
+    const resumenBody = [];
+    for (let i = 0; i < resumenItems.length; i += 3) {
+      resumenBody.push([...resumenItems[i], ...resumenItems[i + 1], ...resumenItems[i + 2]]);
+    }
+    doc.autoTable({
+      startY: y,
+      head: [["Concepto", "Valor", "Concepto", "Valor", "Concepto", "Valor"]],
+      body: resumenBody,
+      styles: { font: "helvetica", fontSize: 9 },
+      headStyles: { fillColor: [28, 43, 66], textColor: 255, fontStyle: "bold" },
+      columnStyles: {
+        0: { fontStyle: "bold" },
+        1: { halign: "right" },
+        2: { fontStyle: "bold" },
+        3: { halign: "right" },
+        4: { fontStyle: "bold" },
+        5: { halign: "right" },
+      },
+      margin: { left: margin, right: margin },
+      didDrawPage: drawFooter,
+    });
+    y = doc.lastAutoTable.finalY + 18;
+
+    const totalCapital = data.rows.reduce((a, r) => a + r.capital, 0);
+    // Fila mes 0: desembolso inicial — saldo = monto, sin pagos aún.
+    // Solo existe en el PDF; la tabla en pantalla sigue empezando en el mes 1.
+    const pdfBody = [
+      ["0", fmtMoney(data.monto), fmtMoney(0), fmtMoney(0), fmtMoney(0), fmtMoney(0), fmtMoney(data.monto)],
+      ...data.rows.map((r) => [
+        String(r.n),
+        fmtMoney(r.saldoInicial),
+        fmtMoney(r.capital),
+        fmtMoney(r.interes),
+        fmtMoney(r.iva),
+        fmtMoney(r.pagoConIva),
+        fmtMoney(r.saldoFinal),
+      ]),
+    ];
+    doc.autoTable({
+      startY: y,
+      head: [["#", "Saldo inicial", "Capital", "Interés", "IVA 16%", "Pago con IVA", "Saldo final"]],
+      body: pdfBody,
+      foot: [[
+        "Total",
+        "—",
+        fmtMoney(totalCapital),
+        fmtMoney(data.totalIntereses),
+        fmtMoney(data.totalIva),
+        fmtMoney(data.totalPagar),
+        fmtMoney(0),
+      ]],
+      styles: { font: "helvetica", fontSize: 9 },
+      headStyles: { fillColor: [28, 43, 66], textColor: 255, fontStyle: "bold" },
+      footStyles: { fillColor: [233, 242, 254], textColor: [16, 18, 20], fontStyle: "bold" },
+      margin: { left: margin, right: margin },
+      didDrawPage: drawFooter,
+    });
+
+    doc.save("tabla-amortizacion.pdf");
+  } catch (e) {
+    errorEl.textContent = e.message;
+    errorEl.hidden = false;
+  }
+}
+
 document.getElementById("btn-csv").addEventListener("click", descargarCSV);
+document.getElementById("btn-pdf").addEventListener("click", descargarPDF);
 
 // Cálculo inicial para que los valores de ejemplo sean visibles al abrir.
 setPlazoMode("meses");
